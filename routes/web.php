@@ -1,0 +1,113 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PatientController;
+use App\Http\Controllers\AccueilController;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/dashboard', function () {
+        $user = auth()->user();
+
+        $destinations = [
+            'patient' => 'espace.patient',
+            'agent_accueil' => 'espace.accueil',
+            'agent_caisse' => 'espace.caisse',
+            'soignant' => 'espace.soignant',
+            'pharmacien_hospitalier' => 'espace.pharmacie',
+            'pharmacie_partenaire' => 'espace.partenaire',
+            'chef_service' => 'espace.chef',
+            'admin_general' => 'espace.admin',
+        ];
+
+        foreach ($destinations as $role => $routeName) {
+            if ($user->hasRole($role)) {
+                return redirect()->route($routeName);
+            }
+        }
+
+        abort(403, 'Aucun rôle MediLink attribué à ce compte.');
+    })->name('dashboard');
+
+    Route::get('/espace/patient', [
+        PatientController::class,
+        'index',
+    ])->middleware('role:patient')
+    ->name('espace.patient');
+
+    Route::get('/espace/patient/rendez-vous', [
+        PatientController::class,
+        'createRendezVous',
+    ])->middleware('role:patient')
+    ->name('patient.rendez-vous');
+
+    Route::post('/espace/patient/rendez-vous', [
+        PatientController::class,
+        'storeRendezVous',
+    ])->middleware('role:patient')
+    ->name('patient.rendez-vous.store');
+
+    Route::get('/espace/accueil', [
+        AccueilController::class,
+        'index',
+    ])->middleware('role:agent_accueil')
+    ->name('espace.accueil');
+
+    Route::post('/espace/accueil/rendez-vous/{rendezVous}/valider', [
+        AccueilController::class,
+        'valider',
+    ])->middleware('role:agent_accueil')
+    ->name('accueil.rendez-vous.valider');
+
+    Route::post('/espace/accueil/rendez-vous/{rendezVous}/refuser', [
+        AccueilController::class,
+        'refuser',
+    ])->middleware('role:agent_accueil')
+    ->name('accueil.rendez-vous.refuser');
+
+    Route::view('/espace/caisse', 'espace.role', [
+        'titre' => 'Espace Caisse',
+    ])->middleware('role:agent_caisse')->name('espace.caisse');
+
+    Route::view('/espace/soignant', 'espace.role', [
+        'titre' => 'Espace Personnel Soignant',
+    ])->middleware('role:soignant')->name('espace.soignant');
+
+    Route::view('/espace/pharmacie-hospitaliere', 'espace.role', [
+        'titre' => 'Pharmacie Hospitalière',
+    ])->middleware('role:pharmacien_hospitalier')->name('espace.pharmacie');
+
+    Route::view('/espace/pharmacie-partenaire', 'espace.role', [
+        'titre' => 'Pharmacie Partenaire',
+    ])->middleware('role:pharmacie_partenaire')->name('espace.partenaire');
+
+    Route::view('/espace/chef-service', 'espace.role', [
+        'titre' => 'Espace Chef de Service',
+    ])->middleware('role:chef_service')->name('espace.chef');
+
+    Route::view('/espace/administration', 'espace.role', [
+        'titre' => 'Administration Générale',
+    ])->middleware('role:admin_general')->name('espace.admin');
+
+    Route::get('/profile', [
+        ProfileController::class,
+        'edit',
+    ])->name('profile.edit');
+
+    Route::patch('/profile', [
+        ProfileController::class,
+        'update',
+    ])->name('profile.update');
+
+    Route::delete('/profile', [
+        ProfileController::class,
+        'destroy',
+    ])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
