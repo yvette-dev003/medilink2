@@ -53,6 +53,11 @@ Route::middleware('auth')->group(function () {
     ])->middleware('role:patient')
     ->name('patient.rendez-vous.store');
 
+    Route::get('/espace/patient/dossier', [
+    \App\Http\Controllers\PatientController::class,
+    'dossier',
+])->middleware('role:patient')->name('patient.dossier');
+
     Route::get('/espace/accueil', [
         AccueilController::class,
         'index',

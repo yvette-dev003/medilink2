@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\RendezVous;
 use Illuminate\Http\Request;
+use App\Models\DossierPatient;
 
 class PatientController extends Controller
 {
@@ -97,5 +98,15 @@ class PatientController extends Controller
                 'success',
                 'Votre demande a été enregistrée. Le service proposé devra être validé par l’accueil avant confirmation.'
             );
+    }
+
+    public function dossier()
+    {
+        $dossier = DossierPatient::where(
+            'user_id',
+            auth()->id()
+        )->first();
+
+        return view('espace.patient.dossier', compact('dossier'));
     }
 }

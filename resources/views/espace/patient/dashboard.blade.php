@@ -34,10 +34,17 @@
                     services de santé depuis votre espace personnel MediLink.
                 </p>
 
-                <a href="{{ route('patient.rendez-vous') }}"
-                   class="mt-6 inline-flex rounded-xl bg-white px-5 py-3 font-semibold text-[#0B4F6C] hover:bg-teal-50">
-                    Organiser une consultation
-                </a>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <a href="{{ route('patient.rendez-vous') }}"
+                    class="inline-flex rounded-xl bg-white px-5 py-3 font-semibold text-[#0B4F6C] hover:bg-teal-50">
+                        Organiser une consultation
+                    </a>
+
+                    <a href="{{ route('patient.dossier') }}"
+                    class="inline-flex rounded-xl border border-white/50 px-5 py-3 font-semibold text-white hover:bg-white/10">
+                        Consulter mon dossier
+                    </a>
+                </div>
             </section>
 
             <section class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
