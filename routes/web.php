@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\AccueilController;
+use App\Http\Controllers\DossierPatientController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -108,6 +109,18 @@ Route::middleware('auth')->group(function () {
         ProfileController::class,
         'destroy',
     ])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'role:agent_accueil'])->group(function () {
+    Route::get('/espace/accueil/dossiers', [
+        DossierPatientController::class,
+        'index',
+    ])->name('accueil.dossiers');
+
+    Route::post('/espace/accueil/dossiers', [
+        DossierPatientController::class,
+        'store',
+    ])->name('accueil.dossiers.store');
 });
 
 require __DIR__.'/auth.php';

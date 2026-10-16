@@ -56,7 +56,59 @@
                 </div>
             @endif
 
-            <section class="mt-8">
+            {{-- Actions rapides de l'accueil --}}
+            <section class="mt-7 grid gap-5 sm:grid-cols-2">
+
+                <a href="{{ route('accueil.dossiers') }}"
+                class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-teal-50 text-2xl">
+                            📁
+                        </div>
+
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">
+                                Dossiers patients
+                            </h2>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Rechercher ou créer un dossier
+                            </p>
+                        </div>
+                    </div>
+
+                    <p class="mt-5 font-semibold text-teal-700">
+                        Accéder aux dossiers →
+                    </p>
+                </a>
+
+                <a href="#demandes-attente"
+                class="group rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-amber-50 text-2xl">
+                            📅
+                        </div>
+
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">
+                                Rendez-vous
+                            </h2>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Consulter les demandes en attente
+                            </p>
+                        </div>
+                    </div>
+
+                    <p class="mt-5 font-semibold text-amber-700">
+                        Gérer les rendez-vous →
+                    </p>
+                </a>
+
+            </section>
+            <section id="demandes-attente" class="mt-8">
                 <h2 class="text-2xl font-bold text-slate-800">
                     Demandes en attente
                 </h2>
