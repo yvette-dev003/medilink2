@@ -203,10 +203,71 @@
                         Ordonnances numériques
                     </h2>
 
-                    <p class="mt-3 leading-6 text-slate-600">
-                        Les ordonnances téléchargeables avec code unique ou QR code seront
-                        affichées ici après la mise en place du module de prescription et de pharmacie.
-                    </p>
+                    <div class="mt-7 border-t border-slate-100 pt-6">
+                        <h2 class="text-xl font-bold text-slate-800">
+                            Mes ordonnances numériques
+                        </h2>
+
+                        @forelse ($ordonnances as $ordonnance)
+                            <article class="mt-4 rounded-xl border border-slate-200 p-5">
+                                <div class="flex flex-wrap items-start justify-between gap-3">
+                                    <div>
+                                        <h3 class="font-bold text-slate-800">
+                                            Ordonnance n° {{ $ordonnance->id }}
+                                        </h3>
+
+                                        <p class="mt-1 text-sm text-slate-500">
+                                            {{ $ordonnance->created_at->format('d/m/Y à H:i') }}
+                                        </p>
+
+                                        <p class="mt-2 text-sm text-slate-600">
+                                            Type :
+                                            {{ $ordonnance->type === 'renouvelable'
+                                                ? 'Renouvelable'
+                                                : 'Simple' }}
+                                        </p>
+
+                                        <p class="mt-2 text-sm text-slate-600">
+                                            {{ $ordonnance->medicaments->count() }} médicament(s) prescrit(s)
+                                        </p>
+                                    </div>
+
+                                    <span class="rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-teal-800">
+                                        {{ ucfirst(str_replace('_', ' ', $ordonnance->statut)) }}
+                                    </span>
+                                </div>
+
+                                <div class="mt-4">
+                                    @foreach ($ordonnance->medicaments as $medicament)
+                                        <div class="border-t border-slate-100 py-3">
+                                            <p class="font-semibold text-slate-800">
+                                                {{ $medicament->nom }}
+                                                — {{ $medicament->forme }} {{ $medicament->dosage }}
+                                            </p>
+
+                                            <p class="mt-1 text-sm text-slate-600">
+                                                Posologie : {{ $medicament->pivot->posologie }}
+                                            </p>
+
+                                            <p class="mt-1 text-sm text-slate-600">
+                                                Quantité :
+                                                {{ $medicament->pivot->quantite_prescrite }}
+                                            </p>
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                <a href="{{ route('patient.ordonnances.pdf', $ordonnance) }}"
+                                class="mt-4 inline-flex rounded-xl bg-[#0B4F6C] px-5 py-3 font-semibold text-white hover:bg-[#083B51]">
+                                    Télécharger mon ordonnance PDF
+                                </a>
+                            </article>
+                        @empty
+                            <p class="mt-4 rounded-xl bg-slate-50 p-5 text-slate-600">
+                                Aucune ordonnance n'est disponible dans votre dossier pour le moment.
+                            </p>
+                        @endforelse
+                    </div>
                 </div>
 
                 <p class="mt-5 text-sm text-slate-500">

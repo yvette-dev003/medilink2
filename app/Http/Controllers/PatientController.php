@@ -8,6 +8,7 @@ use App\Models\DossierPatient;
 use App\Models\Consultation;
 use App\Models\DemandeAcces;
 use App\Models\JournalAcces;
+use App\Models\Ordonnance;
 
 class PatientController extends Controller
 {
@@ -142,9 +143,17 @@ class PatientController extends Controller
                 ->get()
             : collect();
 
+        $ordonnances = $dossier
+            ? Ordonnance::with(['medicaments', 'soignant'])
+                ->where('dossier_patient_id', $dossier->id)
+                ->orderByDesc('created_at')
+                ->get()
+            : collect();    
+
         return view('espace.patient.dossier', compact(
             'dossier',
-            'consultations'
+            'consultations',
+            'ordonnances'
         ));
     }
 

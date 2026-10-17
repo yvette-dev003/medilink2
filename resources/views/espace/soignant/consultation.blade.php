@@ -104,6 +104,20 @@
                         pas modifier le document signé ; elle devra être enregistrée
                         comme un complément daté.
                     </p>
+
+                    <div class="mt-6">
+                    @if ($consultation->ordonnance)
+                        <a href="{{ route('soignant.ordonnance.pdf', $consultation->ordonnance) }}"
+                        class="inline-flex rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white">
+                            Télécharger l'ordonnance
+                        </a>
+                    @else
+                        <a href="{{ route('soignant.ordonnance.create', $consultation) }}"
+                        class="inline-flex rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white">
+                            Créer une ordonnance
+                        </a>
+                    @endif
+                </div>
                 </section>
 
             @else

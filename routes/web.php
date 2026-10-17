@@ -6,6 +6,7 @@ use App\Http\Controllers\PatientController;
 use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\DossierPatientController;
 use App\Http\Controllers\SoignantController;
+use App\Http\Controllers\OrdonnanceController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -149,10 +150,34 @@ Route::middleware(['auth', 'role:agent_accueil'])->group(function () {
     ])->middleware('role:soignant')
     ->name('soignant.consultation.enregistrer');
 
-        Route::patch('/espace/patient/demandes-acces/{demandeAcces}', [
+    Route::patch('/espace/patient/demandes-acces/{demandeAcces}', [
         \App\Http\Controllers\PatientController::class,
         'repondreDemandeAcces',
     ])->middleware('role:patient')
     ->name('patient.acces.repondre');
+
+    Route::get('/espace/soignant/consultations/{consultation}/ordonnance', [
+        OrdonnanceController::class,
+        'create',
+    ])->middleware('role:soignant')
+    ->name('soignant.ordonnance.create');
+
+    Route::post('/espace/soignant/consultations/{consultation}/ordonnance', [
+        OrdonnanceController::class,
+        'store',
+    ])->middleware('role:soignant')
+    ->name('soignant.ordonnance.store');
+
+    Route::get('/espace/soignant/ordonnances/{ordonnance}/pdf', [
+        OrdonnanceController::class,
+        'pdfSoignant',
+    ])->middleware('role:soignant')
+    ->name('soignant.ordonnance.pdf');
+
+    Route::get('/espace/patient/ordonnances/{ordonnance}/pdf', [
+        OrdonnanceController::class,
+        'pdfPatient',
+    ])->middleware('role:patient')
+    ->name('patient.ordonnances.pdf');
 
 require __DIR__.'/auth.php';
