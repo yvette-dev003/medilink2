@@ -26,7 +26,8 @@
                 </p>
 
                 <h1 class="mt-3 text-3xl font-bold sm:text-4xl">
-                    Bonjour, {{ auth()->user()->name }} !
+                    {{ now()->hour < 12 ? 'Bonjour' : (now()->hour < 18 ? 'Bon après-midi' : 'Bonsoir') }},
+                    {{ auth()->user()->name }} !
                 </h1>
 
                 <p class="mt-3 max-w-2xl leading-7 text-white/85">
@@ -45,7 +46,63 @@
                         Consulter mon dossier
                     </a>
                 </div>
+
             </section>
+
+            @if (isset($demandesAcces) && $demandesAcces->isNotEmpty())
+            <section class="mt-7 rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8">
+                <p class="text-xs font-bold uppercase tracking-widest text-amber-700">
+                    Confidentialité du dossier
+                </p>
+
+                <h2 class="mt-2 text-xl font-bold text-slate-800">
+                    Demandes d'accès en attente
+                </h2>
+
+                <p class="mt-2 text-sm leading-6 text-slate-600">
+                    Chaque professionnel demande individuellement l'autorisation
+                    de consulter votre dossier.
+                </p>
+
+                @foreach ($demandesAcces as $demande)
+                    <article class="mt-5 rounded-xl border border-slate-200 p-5">
+                        <h3 class="font-bold text-slate-800">
+                            {{ $demande->soignant->name }}
+                        </h3>
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            Demande du {{ $demande->created_at->format('d/m/Y à H:i') }}
+                        </p>
+
+                        <div class="mt-4 rounded-lg bg-slate-50 p-4">
+                            <p class="text-sm font-semibold text-slate-700">Motif</p>
+                            <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{{ $demande->motif }}</p>
+                        </div>
+
+                        <form method="POST"
+                            action="{{ route('patient.acces.repondre', $demande) }}"
+                            class="mt-5 flex flex-wrap gap-3">
+                            @csrf
+                            @method('PATCH')
+
+                            <button type="submit"
+                                    name="decision"
+                                    value="accepte"
+                                    class="rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white hover:bg-teal-800">
+                                Autoriser l'accès
+                            </button>
+
+                            <button type="submit"
+                                    name="decision"
+                                    value="refuse"
+                                    class="rounded-xl border border-red-200 px-5 py-3 font-semibold text-red-700 hover:bg-red-50">
+                                Refuser
+                            </button>
+                        </form>
+                    </article>
+                @endforeach
+            </section>
+            @endif
 
             <section class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 

@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 
 class DossierPatientController extends Controller
 {
+    
     public function index(Request $request)
     {
         $request->validate([
@@ -25,26 +26,29 @@ class DossierPatientController extends Controller
         $searched = false;
         $searchMessage = null;
 
-        if ($numero !== '') {
+        // Priorité 1 : recherche par identité complète et téléphone.
+        if ($nom !== '' && $telephone !== '') {
+            $dossiers = DossierPatient::whereRaw(
+                'LOWER(nom_complet) = ?',
+                [mb_strtolower($nom)]
+            )
+                ->where('telephone', $telephone)
+                ->get();
+
+            $searched = true;
+        }
+        // Priorité 2 : recherche par numéro de dossier.
+        elseif ($numero !== '') {
             $dossiers = DossierPatient::where(
                 'numero_dossier',
                 $numero
             )->get();
 
             $searched = true;
-        } elseif ($nom !== '' && $telephone !== '') {
-            $dossiers = DossierPatient::whereRaw(
-                'LOWER(nom_complet) = ?',
-                [mb_strtolower($nom)]
-            )
-                ->where('telephone', $telephone)
-                ->orderByDesc('id')
-                ->get();
-
-            $searched = true;
-        } elseif ($nom !== '' || $telephone !== '') {
+        }
+        elseif ($nom !== '' || $telephone !== '') {
             $searchMessage =
-                'Pour rechercher une personne, indique son nom complet et son numéro de téléphone, ou recherche par numéro de dossier.';
+                'Pour rechercher par identité, renseignez le nom complet et le véritable numéro de téléphone.';
         }
 
         return view('espace.accueil.dossiers', compact(
@@ -56,6 +60,7 @@ class DossierPatientController extends Controller
             'telephone'
         ));
     }
+
 
     public function store(Request $request)
     {

@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\DossierPatientController;
+use App\Http\Controllers\SoignantController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -80,9 +81,11 @@ Route::middleware('auth')->group(function () {
         'titre' => 'Espace Caisse',
     ])->middleware('role:agent_caisse')->name('espace.caisse');
 
-    Route::view('/espace/soignant', 'espace.role', [
-        'titre' => 'Espace Personnel Soignant',
-    ])->middleware('role:soignant')->name('espace.soignant');
+    Route::get('/espace/soignant', [
+        SoignantController::class,
+        'index',
+    ])->middleware('role:soignant')
+    ->name('espace.soignant');
 
     Route::view('/espace/pharmacie-hospitaliere', 'espace.role', [
         'titre' => 'Pharmacie Hospitalière',
@@ -127,5 +130,29 @@ Route::middleware(['auth', 'role:agent_accueil'])->group(function () {
         'store',
     ])->name('accueil.dossiers.store');
 });
+
+    Route::post('/espace/soignant/rendez-vous/{rendezVous}/demander-acces', [
+        SoignantController::class,
+        'demanderAcces',
+    ])->middleware('role:soignant')
+    ->name('soignant.acces.demander');
+
+    Route::get('/espace/soignant/rendez-vous/{rendezVous}/consultation', [
+        SoignantController::class,
+        'consultation',
+    ])->middleware('role:soignant')
+    ->name('soignant.consultation');
+
+    Route::post('/espace/soignant/consultations/{consultation}', [
+        SoignantController::class,
+        'enregistrer',
+    ])->middleware('role:soignant')
+    ->name('soignant.consultation.enregistrer');
+
+        Route::patch('/espace/patient/demandes-acces/{demandeAcces}', [
+        \App\Http\Controllers\PatientController::class,
+        'repondreDemandeAcces',
+    ])->middleware('role:patient')
+    ->name('patient.acces.repondre');
 
 require __DIR__.'/auth.php';

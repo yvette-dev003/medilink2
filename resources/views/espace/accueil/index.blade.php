@@ -25,7 +25,8 @@
                 </p>
 
                 <h1 class="mt-3 text-3xl font-bold">
-                    Bonjour, {{ auth()->user()->name }} !
+                    {{ now()->hour < 12 ? 'Bonjour' : (now()->hour < 18 ? 'Bon après-midi' : 'Bonsoir') }},
+                    {{ auth()->user()->name }} !
                 </h1>
 
                 <p class="mt-3 max-w-2xl leading-7 text-white/85">

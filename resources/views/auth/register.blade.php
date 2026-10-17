@@ -9,6 +9,25 @@
             <x-input-error :messages="$errors->get('name')" class="mt-2" />
         </div>
 
+        <div class="mt-4">
+            <x-input-label for="telephone" value="Numéro de téléphone" />
+
+            <x-text-input
+                id="telephone"
+                class="mt-1 block w-full"
+                type="tel"
+                name="telephone"
+                :value="old('telephone')"
+                required
+                autocomplete="tel"
+            />
+
+            <x-input-error
+                :messages="$errors->get('telephone')"
+                class="mt-2"
+            />
+        </div>
+
         <!-- Email Address -->
         <div class="mt-4">
             <x-input-label for="email" :value="__('Email')" />

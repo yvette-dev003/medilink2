@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\RendezVous;
 use Illuminate\Http\Request;
 use App\Models\DossierPatient;
+use App\Models\Consultation;
+use App\Models\DemandeAcces;
+use App\Models\JournalAcces;
 
 class PatientController extends Controller
 {
@@ -25,10 +28,24 @@ class PatientController extends Controller
             ->limit(5)
             ->get();
 
+        $dossierPatient = DossierPatient::where(
+            'user_id',
+            auth()->id()
+        )->first();
+
+        $demandesAcces = $dossierPatient
+            ? DemandeAcces::with('soignant')
+                ->where('dossier_patient_id', $dossierPatient->id)
+                ->where('statut', 'en_attente')
+                ->orderByDesc('created_at')
+                ->get()
+            : collect();
+
         return view('espace.patient.dashboard', compact(
             'totalRendezVous',
             'prochainRendezVous',
-            'historique'
+            'historique',
+            'demandesAcces'
         ));
     }
 
@@ -100,13 +117,79 @@ class PatientController extends Controller
             );
     }
 
-    public function dossier()
+    public function dossier(Request $request)
     {
         $dossier = DossierPatient::where(
             'user_id',
             auth()->id()
         )->first();
 
-        return view('espace.patient.dossier', compact('dossier'));
+        if ($dossier) {
+            JournalAcces::create([
+                'dossier_patient_id' => $dossier->id,
+                'acteur_id' => auth()->id(),
+                'action' => 'dossier_consulte_par_patient',
+                'motif' => 'Consultation de son propre dossier.',
+                'adresse_ip' => $request->ip(),
+            ]);
+        }
+
+        $consultations = $dossier
+            ? Consultation::where('dossier_patient_id', $dossier->id)
+                ->where('est_cloture', true)
+                ->whereNull('parent_id')
+                ->orderByDesc('signe_at')
+                ->get()
+            : collect();
+
+        return view('espace.patient.dossier', compact(
+            'dossier',
+            'consultations'
+        ));
+    }
+
+    public function repondreDemandeAcces(
+        Request $request,
+        DemandeAcces $demandeAcces
+    ) {
+        $data = $request->validate([
+            'decision' => ['required', 'in:accepte,refuse'],
+        ]);
+
+        $dossier = DossierPatient::where(
+            'user_id',
+            auth()->id()
+        )->firstOrFail();
+
+        abort_unless(
+            $demandeAcces->dossier_patient_id === $dossier->id,
+            403
+        );
+
+        abort_unless(
+            $demandeAcces->statut === 'en_attente',
+            409,
+            'Cette demande a déjà reçu une réponse.'
+        );
+
+        $demandeAcces->update([
+            'statut' => $data['decision'],
+            'repondu_at' => now(),
+        ]);
+
+        JournalAcces::create([
+            'dossier_patient_id' => $dossier->id,
+            'acteur_id' => auth()->id(),
+            'action' => 'demande_acces_' . $data['decision'],
+            'motif' => $demandeAcces->motif,
+            'adresse_ip' => $request->ip(),
+        ]);
+
+        return back()->with(
+            'success',
+            $data['decision'] === 'accepte'
+                ? 'Vous avez autorisé ce professionnel à accéder à votre dossier.'
+                : 'Vous avez refusé la demande d’accès.'
+        );
     }
 }

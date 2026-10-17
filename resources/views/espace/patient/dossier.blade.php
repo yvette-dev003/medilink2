@@ -152,20 +152,65 @@
                 </section>
             @endif
 
-            <section class="mt-7 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+            <section class="mt-7 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
                 <h2 class="text-xl font-bold text-slate-800">
-                    Historique médical et ordonnances
+                    Historique des consultations
                 </h2>
 
-                <p class="mt-3 leading-7 text-slate-600">
-                    L'historique des consultations, les résultats d'examens
-                    et les ordonnances numériques seront affichés ici une fois
-                    leurs modules connectés à ce dossier.
-                </p>
+                @forelse ($consultations as $consultation)
+                    <article class="mt-5 rounded-xl border border-slate-200 p-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <h3 class="font-bold text-slate-800">
+                                Consultation du
+                                {{ $consultation->signe_at?->format('d/m/Y à H:i') }}
+                            </h3>
 
-                <p class="mt-3 text-sm text-slate-500">
-                    Les notes internes du personnel soignant ne font pas partie
-                    des informations accessibles au patient.
+                            <span class="rounded-full bg-green-50 px-3 py-1 text-sm font-semibold text-green-800">
+                                Signée
+                            </span>
+                        </div>
+
+                        <div class="mt-5">
+                            <p class="font-semibold text-slate-700">Symptômes</p>
+                            <p class="mt-2 whitespace-pre-line leading-6 text-slate-600">{{ $consultation->symptomes }}</p>
+                        </div>
+
+                        <div class="mt-4">
+                            <p class="font-semibold text-slate-700">Diagnostic</p>
+                            <p class="mt-2 whitespace-pre-line leading-6 text-slate-600">{{ $consultation->diagnostic }}</p>
+                        </div>
+
+                        <div class="mt-4 rounded-xl bg-teal-50 p-4">
+                            <p class="font-semibold text-teal-900">
+                                Informations communiquées au patient
+                            </p>
+                            <p class="mt-2 whitespace-pre-line leading-6 text-teal-900">{{ $consultation->partie_visible_patient }}</p>
+                        </div>
+
+                        <p class="mt-4 text-xs text-slate-500">
+                            Professionnel : {{ $consultation->signature_nom }}
+                            · {{ $consultation->signature_role }}
+                        </p>
+                    </article>
+                @empty
+                    <p class="mt-4 rounded-xl bg-slate-50 p-5 leading-6 text-slate-600">
+                        Aucune consultation clôturée n'est encore disponible dans votre dossier.
+                    </p>
+                @endforelse
+
+                <div class="mt-7 border-t border-slate-100 pt-6">
+                    <h2 class="text-xl font-bold text-slate-800">
+                        Ordonnances numériques
+                    </h2>
+
+                    <p class="mt-3 leading-6 text-slate-600">
+                        Les ordonnances téléchargeables avec code unique ou QR code seront
+                        affichées ici après la mise en place du module de prescription et de pharmacie.
+                    </p>
+                </div>
+
+                <p class="mt-5 text-sm text-slate-500">
+                    Les notes internes de l'équipe soignante ne sont pas affichées au patient.
                 </p>
             </section>
 
