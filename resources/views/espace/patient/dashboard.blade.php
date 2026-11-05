@@ -45,6 +45,13 @@
                     class="inline-flex rounded-xl border border-white/50 px-5 py-3 font-semibold text-white hover:bg-white/10">
                         Consulter mon dossier
                     </a>
+
+                    <a href="{{ route('boutique.index') }}"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#159A8A] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#117c70]">
+                        <span>🛍️</span>
+                        Accéder à la boutique
+                        <span>→</span>
+                    </a>
                 </div>
 
             </section>
