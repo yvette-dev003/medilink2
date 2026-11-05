@@ -7,6 +7,12 @@ use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\DossierPatientController;
 use App\Http\Controllers\SoignantController;
 use App\Http\Controllers\OrdonnanceController;
+use App\Http\Controllers\PharmacienController;
+use App\Http\Controllers\PharmaciePartenaireController;
+use App\Http\Controllers\ValidationPharmaciePartenaireController;
+use App\Http\Controllers\CaisseController;
+use App\Http\Controllers\BoutiqueController;
+use App\Http\Controllers\PharmacieBoutiqueController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -88,13 +94,53 @@ Route::middleware('auth')->group(function () {
     ])->middleware('role:soignant')
     ->name('espace.soignant');
 
-    Route::view('/espace/pharmacie-hospitaliere', 'espace.role', [
-        'titre' => 'Pharmacie Hospitalière',
-    ])->middleware('role:pharmacien_hospitalier')->name('espace.pharmacie');
+    Route::get('/espace/pharmacie-hospitaliere', [
+        PharmacienController::class,
+        'index',
+    ])->middleware('role:pharmacien_hospitalier')
+    ->name('espace.pharmacie');
 
-    Route::view('/espace/pharmacie-partenaire', 'espace.role', [
-        'titre' => 'Pharmacie Partenaire',
-    ])->middleware('role:pharmacie_partenaire')->name('espace.partenaire');
+    Route::get(
+        '/espace/pharmacie-hospitaliere/ordonnance',
+        [PharmacienController::class, 'verifierOrdonnance']
+    )->middleware('role:pharmacien_hospitalier')
+    ->name('pharmacie.ordonnance.verifier');
+
+    Route::post(
+        '/espace/pharmacie-hospitaliere/ordonnance/{ordonnance}/delivrer',
+        [PharmacienController::class, 'delivrerOrdonnance']
+    )->middleware('role:pharmacien_hospitalier')
+    ->name('pharmacie.ordonnance.delivrer');
+
+
+    // ESPACE PHARMACIE PARTENAIRE
+
+    Route::get(
+        '/espace/partenaire',
+        [PharmaciePartenaireController::class, 'index']
+    )->middleware(['auth', 'role:pharmacie_partenaire'])
+    ->name('espace.partenaire');
+
+
+    Route::post(
+        '/espace/partenaire/profil',
+        [PharmaciePartenaireController::class, 'enregistrerProfil']
+    )->middleware(['auth', 'role:pharmacie_partenaire'])
+    ->name('partenaire.profil.store');
+
+
+    Route::get(
+        '/espace/partenaire/ordonnance',
+        [PharmaciePartenaireController::class, 'rechercherOrdonnance']
+    )->middleware(['auth', 'role:pharmacie_partenaire'])
+    ->name('partenaire.ordonnance.rechercher');
+
+
+    Route::post(
+        '/espace/partenaire/ordonnance/{ordonnance}/delivrer',
+        [PharmaciePartenaireController::class, 'enregistrerDelivrance']
+    )->middleware(['auth', 'role:pharmacie_partenaire'])
+    ->name('partenaire.ordonnance.delivrer');
 
     Route::view('/espace/chef-service', 'espace.role', [
         'titre' => 'Espace Chef de Service',
@@ -179,5 +225,123 @@ Route::middleware(['auth', 'role:agent_accueil'])->group(function () {
         'pdfPatient',
     ])->middleware('role:patient')
     ->name('patient.ordonnances.pdf');
+
+    Route::post('/espace/pharmacie-hospitaliere/stock', [
+        PharmacienController::class,
+        'storeLot',
+    ])->middleware('role:pharmacien_hospitalier')
+    ->name('pharmacie.stock.store');
+
+    
+    // VALIDATION DES PHARMACIES PARTENAIRES
+    Route::middleware(['auth', 'role:admin_general'])
+        ->prefix('espace/admin')
+        ->name('admin.')
+        ->group(function () {
+
+            Route::get(
+                '/pharmacies-partenaires',
+                [ValidationPharmaciePartenaireController::class, 'index']
+            )->name('pharmacies-partenaires.index');
+
+            Route::patch(
+                '/pharmacies-partenaires/{pharmaciePartenaire}/valider',
+                [ValidationPharmaciePartenaireController::class, 'valider']
+            )->name('pharmacies-partenaires.valider');
+
+            Route::patch(
+                '/pharmacies-partenaires/{pharmaciePartenaire}/refuser',
+                [ValidationPharmaciePartenaireController::class, 'refuser']
+            )->name('pharmacies-partenaires.refuser');
+
+        });
+
+        
+    // ESPACE CAISSE - AGENT DE CAISSE
+
+    Route::middleware(['auth', 'role:agent_caisse'])
+        ->prefix('espace/caisse')
+        ->name('caisse.')
+        ->group(function () {
+
+            Route::get(
+                '/paiements',
+                [CaisseController::class, 'index']
+            )->name('paiements.index');
+
+            Route::post(
+                '/paiements',
+                [CaisseController::class, 'enregistrerEspeces']
+            )->name('paiements.store');
+
+            Route::get(
+                '/factures/{paiement}/pdf',
+                [CaisseController::class, 'facture']
+            )->name('paiements.facture');
+
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | BOUTIQUE MEDILINK
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware(['auth', 'role:patient'])
+        ->prefix('boutique')
+        ->name('boutique.')
+        ->group(function () {
+
+            Route::get('/', [BoutiqueController::class, 'index'])
+                ->name('index');
+
+            Route::get('/panier', [BoutiqueController::class, 'panier'])
+                ->name('panier');
+
+            Route::post('/panier/ajouter', [BoutiqueController::class, 'ajouterAuPanier'])
+                ->name('panier.ajouter');
+
+            Route::post('/panier/retirer/{produitId}', [BoutiqueController::class, 'retirerDuPanier'])
+                ->name('panier.retirer');
+
+            Route::post('/commander', [BoutiqueController::class, 'commander'])
+                ->name('commander');
+        });
+
+        /*
+|--------------------------------------------------------------------------
+| GESTION DE LA BOUTIQUE PAR LE PHARMACIEN
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:pharmacien_hospitalier'])
+    ->prefix('espace/pharmacie/boutique')
+    ->name('pharmacie.boutique.')
+    ->group(function () {
+
+        Route::get('/', [PharmacieBoutiqueController::class, 'index'])
+            ->name('index');
+
+        Route::post('/produits', [PharmacieBoutiqueController::class, 'storeProduit'])
+            ->name('produits.store');
+
+        Route::patch('/produits/{produit}', [PharmacieBoutiqueController::class, 'updateProduit'])
+            ->name('produits.update');
+
+        Route::post('/commandes/{commande}/paiement', [PharmacieBoutiqueController::class, 'confirmerPaiement'])
+            ->name('commandes.paiement');
+
+        Route::post('/commandes/{commande}/preparer', [PharmacieBoutiqueController::class, 'preparer'])
+            ->name('commandes.preparer');
+
+        Route::post('/commandes/{commande}/prete', [PharmacieBoutiqueController::class, 'marquerPrete'])
+            ->name('commandes.prete');
+
+        Route::post('/commandes/{commande}/terminer', [PharmacieBoutiqueController::class, 'terminer'])
+            ->name('commandes.terminer');
+
+        Route::post('/commandes/{commande}/annuler', [PharmacieBoutiqueController::class, 'annuler'])
+            ->name('commandes.annuler');
+    });
 
 require __DIR__.'/auth.php';

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Medicament extends Model
 {
@@ -35,5 +36,10 @@ class Medicament extends Model
             'duree_jours',
             'instructions',
         ])->withTimestamps();
+    }
+
+    public function lots(): HasMany
+    {
+        return $this->hasMany(Lot::class);
     }
 }
